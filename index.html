@@ -78,6 +78,8 @@ const dayFormat = new Intl.DateTimeFormat('es-AR', {dateStyle:'full', timeZone:'
 const dateFor = day => new Date(day + 'T00:00:00Z');
 const iso = date => date.toISOString().slice(0, 10);
 const displayDay = day => dayFormat.format(dateFor(day));
+const millisecondsPerWeek = 7 * 24 * 60 * 60 * 1000;
+const weekNumber = day => 1 + Math.floor((dateFor(day) - dateFor(first)) / millisecondsPerWeek);
 const byId = id => document.getElementById(id);
 const editor = byId('editor');
 const removeDialog = byId('remove-dialog');
@@ -195,7 +197,7 @@ function renderAgenda() {
   for (const {day, mode, time} of rows) {
     const row = document.createElement('li');
     const detail = document.createElement('dl');
-    for (const [label, value] of [['Modalidad', mode], ['Horario', time + ' hs'], ['Día', displayDay(day)]]) {
+    for (const [label, value] of [['Semana', weekNumber(day)], ['Modalidad', mode], ['Horario', time + ' hs'], ['Día', displayDay(day)]]) {
       const term = document.createElement('dt');
       const description = document.createElement('dd');
       term.textContent = label + ':';
@@ -275,6 +277,7 @@ function makePdf(rows) {
       const y = 688 - 70 * index;
       stream += '1 0.416 0.102 rg 40 ' + (y - 34) + ' 3 44 re f\n0.082 0.082 0.09 rg\n';
       stream += draw(53, y, 12, 'Modalidad: ' + mode);
+      stream += draw(451, y, 12, 'Semana ' + weekNumber(day), 'F2');
       stream += draw(53, y - 16, 12, 'Horario: ' + time + ' hs');
       stream += draw(53, y - 32, 12, 'Día: ' + displayDay(day));
     });
@@ -315,7 +318,7 @@ byId('pdf').addEventListener('click', () => {
 function whatsAppFallback(file, rows) {
   download(file);
   const text = ['*Reuniones pactadas · AL CARAJO*', ...rows.map(({day, mode, time}) =>
-    ['Modalidad: ' + mode, 'Horario: ' + time + ' hs', 'Día: ' + displayDay(day)].join('\n'))].join('\n\n');
+    ['Semana ' + weekNumber(day), 'Modalidad: ' + mode, 'Horario: ' + time + ' hs', 'Día: ' + displayDay(day)].join('\n'))].join('\n\n');
   const link = document.createElement('a');
   link.href = 'https://wa.me/?text=' + encodeURIComponent(text);
   link.textContent = 'Abrir WhatsApp';
