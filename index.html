@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Almanaque · AL CARAJO</title>
+<style>
+:root{color-scheme:light;--ink:#151517;--paper:#f3f1eb;--orange:#ff6a1a;--line:#d7d1c8;--white:#fffdf8;--gray:#635d56}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px system-ui,sans-serif}
+header{color:var(--paper);background:linear-gradient(125deg,#151517 66%,#582213);border-bottom:4px solid var(--orange)}
+.wrap{width:min(1080px,calc(100% - 32px));margin:auto}header .wrap{padding:30px 0 26px;position:relative;overflow:hidden}
+.brand{color:#ff8a4d;letter-spacing:.14em;font-weight:850}.brand::before{content:"";display:inline-block;width:25px;height:3px;background:var(--orange);vertical-align:middle;margin-right:9px}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-weight:950;font-style:italic;letter-spacing:-.035em}
+h1{font-size:clamp(1.6rem,6.5vw,3.65rem);line-height:1.1;margin:4px 0 8px}h2{font-size:clamp(1.15rem,4vw,1.65rem)}h3{font-size:clamp(1rem,3vw,1.26rem)}
+.range{color:#e6ddd3;font-weight:650}.arrow{position:absolute;right:8px;top:12px;color:#ff8a4d;font-size:clamp(2.6rem,8vw,5.5rem);line-height:1}
+main{padding:24px 0 44px}.legend{display:flex;gap:10px 20px;flex-wrap:wrap;margin-bottom:17px;color:var(--gray);font-size:.87rem;font-weight:700}
+.legend span::before{content:"";display:inline-block;width:13px;height:13px;vertical-align:-2px;margin-right:6px;border:1px solid var(--line);background:var(--white)}
+.legend .busy::before{background:var(--orange);border-color:#b94300}.legend .booked::before{background:var(--ink)}
+.months{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.month{padding:15px;border:1px solid var(--line);background:#f8f6f0}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px}
+.weekday{text-align:center;color:var(--gray);font-size:.65rem;font-weight:800;line-height:1.2}
+button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #0962a0;outline-offset:2px}
+.day{min-width:0;min-height:44px;border:1px solid var(--line);background:var(--white);color:var(--ink);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.875rem;font-weight:800;line-height:1;padding:3px 1px;font-variant-numeric:tabular-nums}
+.day:not(:disabled):hover{border-color:#a23a04;box-shadow:inset 0 0 0 1px #a23a04}
+.day:disabled{background:var(--orange);border-color:#b94300;cursor:default;opacity:1}
+.day.booked{background:var(--ink);color:var(--white);border-color:var(--ink)}
+.day.booked::after,.day:disabled::after{content:"";width:4px;height:4px;position:absolute;top:4px;right:4px;background:currentColor}
+.day small{font-size:.5rem;line-height:1}.selection{margin:0 0 16px;color:var(--gray)}
+.agenda{border-top:1px solid var(--line);margin-top:25px;padding-top:22px}
+.toolbar,.actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.toolbar{justify-content:space-between;margin-bottom:14px}
+.action{max-width:100%;border:1px solid var(--ink);padding:8px 11px;font-size:.875rem;white-space:normal;overflow-wrap:anywhere;min-height:42px;background:var(--ink);color:#fff;font-weight:750}
+.secondary{background:var(--white);color:var(--ink)}.action:disabled{opacity:.45;cursor:default}
+#meetings{list-style:none;padding:0;margin:0;display:grid;gap:8px}#meetings li{background:var(--white);border:1px solid var(--line);border-left:4px solid var(--orange);padding:13px 14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+dl{min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 9px;margin:0;font-size:.9rem}dt{font-weight:800}dd{margin:0;overflow-wrap:anywhere}
+#status{color:var(--gray);margin-top:10px}#status:empty{display:none}
+dialog{width:min(440px,calc(100% - 28px));background:var(--paper);color:var(--ink);border:1px solid var(--ink);border-top:5px solid var(--orange);padding:21px}dialog::backdrop{background:#151517a0}
+dialog p{margin:5px 0 15px}#editor-error{color:#842900;font-size:.875rem;font-weight:700}#editor-error:empty{display:none}form label{display:grid;gap:4px;font-weight:750;margin-bottom:13px}input,select{min-width:0;width:100%;min-height:44px;border:1px solid #82776b;background:var(--white);color:var(--ink);padding:6px 8px}dialog .actions{margin-top:16px}
+@media(max-width:660px){.months{grid-template-columns:1fr}.month{padding:12px}.toolbar{align-items:flex-start;flex-direction:column}.arrow{top:17px}}
+@media(max-width:380px){.arrow{display:none}.wrap{width:calc(100% - 24px)}.month{padding:8px}.grid{gap:3px}.day{font-size:.8rem}.weekday{font-size:.6rem}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="brand">AL CARAJO</div><h1>ALMANAQUE</h1><p class="range">30 NOV 2026 — 7 FEB 2027</p><span class="arrow" aria-hidden="true">↗</span></div></header>
+<main class="wrap">
+<p class="selection">Elegí un día libre para agendar una reunión.</p>
+<div class="legend" aria-label="Estados del calendario"><span>Libre</span><span class="busy">Bloqueado</span><span class="booked">Pactado</span></div>
+<div class="months" id="months"></div>
+<section class="agenda" aria-labelledby="agenda-title">
+<div class="toolbar"><h2 id="agenda-title">Reuniones pactadas</h2><div class="actions"><button class="action" id="pdf" type="button" disabled>Descargar PDF</button><button class="action secondary" id="share" type="button" disabled>Compartir por WhatsApp</button></div></div>
+<p id="empty">Todavía no hay reuniones pactadas.</p>
+<ul id="meetings"></ul>
+<p id="status" role="status"></p>
+</section>
+</main>
+<dialog id="editor" aria-labelledby="editor-title">
+<form id="meeting-form">
+<h2 id="editor-title">Agendar reunión</h2>
+<p id="selected-date"></p>
+<label>Modalidad<select id="mode" required><option value="" disabled>Elegí una modalidad</option><option>Presencial</option><option>Virtual</option></select></label>
+<label>Horario<input id="time" type="time" required></label>
+<p id="editor-error" role="alert"></p>
+<div class="actions"><button class="action" type="button" id="save">Guardar</button><button class="action secondary" type="button" id="cancel">Cancelar</button></div>
+</form>
+</dialog>
+<dialog id="remove-dialog" aria-labelledby="remove-title" aria-describedby="remove-date">
+<h2 id="remove-title">¿Quitar la reunión?</h2>
+<p id="remove-date"></p>
+<div class="actions"><button class="action secondary" id="remove-cancel" type="button" autofocus>Cancelar</button><button class="action" id="remove-confirm" type="button">Quitar reunión</button></div>
+</dialog>
+<script>
+'use strict';
+const first = '2026-11-30';
+const last = '2027-02-07';
+const key = 'al-carajo-reuniones-2026-2027-v1';
+const filename = 'Reuniones_AL_CARAJO.pdf';
+const dayFormat = new Intl.DateTimeFormat('es-AR', {dateStyle:'full', timeZone:'UTC'});
+const dateFor = day => new Date(day + 'T00:00:00Z');
+const iso = date => date.toISOString().slice(0, 10);
+const displayDay = day => dayFormat.format(dateFor(day));
+const byId = id => document.getElementById(id);
+const editor = byId('editor');
+const removeDialog = byId('remove-dialog');
+const editorError = byId('editor-error');
+const mode = byId('mode');
+const time = byId('time');
+const status = byId('status');
+let selected;
+let dayToRemove;
+let meetings = {};
+
+function blocked(day) {
+  const weekday = dateFor(day).getUTCDay();
+  return weekday === 4 || (weekday === 3 && day !== '2026-12-23') ||
+    day === '2026-12-07' || day === '2026-12-14' ||
+    (day >= '2027-01-20' && day <= '2027-01-24');
+}
+function validMeeting(meeting) {
+  return meeting && /^(Presencial|Virtual)$/.test(meeting.mode) &&
+    /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(meeting.time);
+}
+function readMeetings() {
+  const stored = JSON.parse(localStorage.getItem(key) || '{}');
+  return Object.fromEntries(Object.entries(stored || {}).filter(([day, meeting]) =>
+    /^\d{4}-\d\d-\d\d$/.test(day) && day >= first && day <= last &&
+    Number.isFinite(dateFor(day).getTime()) && iso(dateFor(day)) === day &&
+    !blocked(day) && validMeeting(meeting)));
+}
+function load() {
+  try { meetings = readMeetings(); }
+  catch { status.textContent = 'No se pudieron recuperar las reuniones guardadas en este navegador.'; }
+}
+function sortedMeetings() {
+  return Object.keys(meetings).sort().map(day => ({day, ...meetings[day]}));
+}
+function renderMonths() {
+  const months = byId('months');
+  months.replaceChildren();
+  for (const [year, month, title, start] of [
+    [2026, 11, 'DICIEMBRE 2026', first],
+    [2027, 0, 'ENERO 2027', '2027-01-01'],
+    [2027, 1, 'FEBRERO 2027', '2027-02-01']
+  ]) {
+    const panel = document.createElement('section');
+    panel.className = 'month';
+    const heading = document.createElement('h3');
+    heading.textContent = title;
+    const grid = document.createElement('div');
+    grid.className = 'grid';
+    for (const name of ['LUN','MAR','MIÉ','JUE','VIE','SÁB','DOM']) {
+      const label = document.createElement('span');
+      label.className = 'weekday';
+      label.textContent = name;
+      grid.append(label);
+    }
+    const date = dateFor(start);
+    const end = iso(new Date(Date.UTC(year, month + 1, 0)));
+    for (let offset = (date.getUTCDay() + 6) % 7; offset > 0; offset--) {
+      grid.append(document.createElement('span'));
+    }
+    for (; iso(date) <= end && iso(date) <= last; date.setUTCDate(date.getUTCDate() + 1)) {
+      const day = iso(date);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.day = day;
+      button.className = 'day';
+      button.textContent = date.getUTCDate();
+      if (day === first) {
+        const nov = document.createElement('small');
+        nov.textContent = 'NOV';
+        button.append(nov);
+      }
+      button.disabled = blocked(day);
+      const meeting = meetings[day];
+      if (meeting) button.classList.add('booked');
+      const state = button.disabled ? 'Bloqueado' : meeting ? 'Pactado a las ' + meeting.time : 'Libre';
+      button.setAttribute('aria-label', displayDay(day) + '. ' + state);
+      button.title = state;
+      button.addEventListener('click', () => openEditor(day));
+      grid.append(button);
+    }
+    panel.append(heading, grid);
+    months.append(panel);
+  }
+}
+function openEditor(day) {
+  selected = day;
+  editorError.textContent = '';
+  const meeting = meetings[day];
+  byId('editor-title').textContent = meeting ? 'Editar reunión' : 'Agendar reunión';
+  byId('selected-date').textContent = displayDay(day);
+  mode.value = meeting?.mode || '';
+  time.value = meeting?.time || '';
+  editor.showModal();
+  mode.focus();
+}
+function removeMeeting(day) {
+  dayToRemove = day;
+  byId('remove-date').textContent = displayDay(day);
+  removeDialog.showModal();
+}
+byId('remove-cancel').addEventListener('click', () => removeDialog.close());
+byId('remove-confirm').addEventListener('click', () => {
+  const day = dayToRemove;
+  removeDialog.close();
+  update(day, null);
+  document.querySelector('[data-day="' + day + '"]')?.focus();
+});
+function renderAgenda() {
+  const list = byId('meetings');
+  list.replaceChildren();
+  const rows = sortedMeetings();
+  byId('pdf').disabled = byId('share').disabled = !rows.length;
+  byId('empty').hidden = !!rows.length;
+  for (const {day, mode, time} of rows) {
+    const row = document.createElement('li');
+    const detail = document.createElement('dl');
+    for (const [label, value] of [['Modalidad', mode], ['Horario', time + ' hs'], ['Día', displayDay(day)]]) {
+      const term = document.createElement('dt');
+      const description = document.createElement('dd');
+      term.textContent = label + ':';
+      description.textContent = value;
+      detail.append(term, description);
+    }
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+    for (const [label, handler] of [['Editar', openEditor], ['Quitar', removeMeeting]]) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'action secondary';
+      button.textContent = label;
+      button.setAttribute('aria-label', label + ' reunión del ' + displayDay(day));
+      button.addEventListener('click', () => handler(day));
+      actions.append(button);
+    }
+    row.append(detail, actions);
+    list.append(row);
+  }
+}
+function update(day, meeting) {
+  let saved = true;
+  try { meetings = readMeetings(); } catch {}
+  if (meeting) meetings[day] = meeting;
+  else delete meetings[day];
+  try { localStorage.setItem(key, JSON.stringify(meetings)); } catch { saved = false; }
+  renderMonths();
+  renderAgenda();
+  status.textContent = saved ? (meeting ? 'Reunión guardada.' : 'Reunión quitada.') :
+    'El cambio se aplicó en esta pestaña. El navegador no permitió guardarlo para la próxima vez.';
+}
+function saveMeeting() {
+  if (!selected || blocked(selected)) return;
+  const meeting = {mode:mode.value, time:time.value};
+  if (!validMeeting(meeting)) {
+    editorError.textContent = mode.value ? 'Ingresá un horario válido.' : 'Elegí una modalidad.';
+    (mode.value ? time : mode).focus();
+    return;
+  }
+  update(selected, meeting);
+  editor.close();
+  document.querySelector('[data-day="' + selected + '"]')?.focus();
+}
+byId('save').addEventListener('click', saveMeeting);
+byId('meeting-form').addEventListener('submit', event => {
+  event.preventDefault();
+  saveMeeting();
+});
+byId('cancel').addEventListener('click', () => editor.close());
+window.addEventListener('storage', event => {
+  if (event.key !== key) return;
+  load();
+  renderMonths();
+  renderAgenda();
+});
+
+function pdfString(value) {
+  // The PDF uses WinAnsi. Octal escapes keep the document ASCII and offsets byte-exact.
+  return '(' + Array.from(value, char => {
+    const code = char.charCodeAt(0);
+    if (code > 127) return '\\' + code.toString(8).padStart(3,'0');
+    return '\\()'.includes(char) ? '\\' + char : char;
+  }).join('') + ')';
+}
+function makePdf(rows) {
+  const pageIds = [];
+  const objects = ['', '', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'];
+  const draw = (x, y, size, value, font = 'F1') =>
+    'BT /' + font + ' ' + size + ' Tf ' + x + ' ' + y + ' Td ' + pdfString(value) + ' Tj ET\n';
+  for (let start = 0; start < rows.length; start += 9) {
+    let stream = '0.082 0.082 0.09 rg 0 720 595 122 re f\n1 0.416 0.102 rg 40 800 21 3 re f\n';
+    stream += draw(70, 793, 12, 'AL CARAJO', 'F2');
+    stream += '0.953 0.945 0.922 rg\n' + draw(40, 748, 30, 'Reuniones pactadas', 'F2');
+    rows.slice(start, start + 9).forEach(({day, mode, time}, index) => {
+      const y = 688 - 70 * index;
+      stream += '1 0.416 0.102 rg 40 ' + (y - 34) + ' 3 44 re f\n0.082 0.082 0.09 rg\n';
+      stream += draw(53, y, 12, 'Modalidad: ' + mode);
+      stream += draw(53, y - 16, 12, 'Horario: ' + time + ' hs');
+      stream += draw(53, y - 32, 12, 'Día: ' + displayDay(day));
+    });
+    stream += draw(40, 38, 10, 'Página ' + (pageIds.length + 1) + ' de ' + Math.ceil(rows.length / 9));
+    const page = objects.length + 1;
+    pageIds.push(page);
+    objects.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ' +
+      (page + 1) + ' 0 R >>', '<< /Length ' + stream.length + ' >>\nstream\n' + stream + 'endstream');
+  }
+  objects[0] = '<< /Type /Catalog /Pages 2 0 R >>';
+  objects[1] = '<< /Type /Pages /Count ' + pageIds.length + ' /Kids [' + pageIds.map(id => id + ' 0 R').join(' ') + '] >>';
+  let pdf = '%PDF-1.4\n';
+  const offsets = objects.map((object, index) => {
+    const offset = pdf.length;
+    pdf += (index + 1) + ' 0 obj\n' + object + '\nendobj\n';
+    return offset;
+  });
+  const xref = pdf.length;
+  pdf += 'xref\n0 ' + (offsets.length + 1) + '\n0000000000 65535 f \n';
+  pdf += offsets.map(offset => String(offset).padStart(10,'0') + ' 00000 n \n').join('');
+  pdf += 'trailer\n<< /Size ' + (offsets.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n';
+  return new File([pdf], filename, {type:'application/pdf'});
+}
+function download(file) {
+  const url = URL.createObjectURL(file);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = file.name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+byId('pdf').addEventListener('click', () => {
+  download(makePdf(sortedMeetings()));
+  status.textContent = 'Descarga del PDF iniciada.';
+});
+function whatsAppFallback(file, rows) {
+  download(file);
+  const text = ['*Reuniones pactadas · AL CARAJO*', ...rows.map(({day, mode, time}) =>
+    ['Modalidad: ' + mode, 'Horario: ' + time + ' hs', 'Día: ' + displayDay(day)].join('\n'))].join('\n\n');
+  const link = document.createElement('a');
+  link.href = 'https://wa.me/?text=' + encodeURIComponent(text);
+  link.textContent = 'Abrir WhatsApp';
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  status.replaceChildren('Descarga iniciada. Podés adjuntar el PDF en el chat o usar la lista que se abre como mensaje. ', link);
+  link.click();
+}
+byId('share').addEventListener('click', async () => {
+  const rows = sortedMeetings();
+  const file = makePdf(rows);
+  const payload = {files:[file]};
+  if (navigator.canShare?.(payload) && navigator.share) {
+    try { await navigator.share(payload); }
+    catch (error) {
+      if (error.name !== 'AbortError') whatsAppFallback(file, rows);
+    }
+  } else {
+    whatsAppFallback(file, rows);
+  }
+});
+load();
+renderMonths();
+renderAgenda();
+</script>
+</body>
+</html>
